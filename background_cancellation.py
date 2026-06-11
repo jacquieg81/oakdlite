@@ -31,12 +31,28 @@ UPPER_BLUE = np.array([140, 255, 255])
 class DepthPublisher(Node):
     def __init__(self):
         super().__init__("person_depth_publisher")
+
         self.pub = self.create_publisher(String, "/person/depth", 10)
+
+        self.hand_data = None
+
+        self.hand_sub = self.create_subscription(
+            String,
+            "/hand_tracker/hands",
+            self.hand_callback,
+            10
+        )
 
     def publish(self, data):
         msg = String()
         msg.data = json.dumps(data)
         self.pub.publish(msg)
+
+    def hand_callback(self, msg):
+        try:
+            self.hand_data = json.loads(msg.data)
+        except Exception as e:
+            self.get_logger().warn(f"Failed to parse hand data: {e}")
 
 # ==============================
 # PIPELINE
@@ -85,6 +101,12 @@ rgb.preview.link(xoutRgb.input)
 
 def main():
 
+    blue_visible_prev = False
+    blue_missing_frames = 0
+
+    OCCLUSION_FRAMES = 5   # tune this
+    grabbed = False
+
     rclpy.init()
     node = DepthPublisher()
 
@@ -104,6 +126,18 @@ def main():
         capturing_bg = False
 
         while rclpy.ok():
+            rclpy.spin_once(node, timeout_sec=0.0)
+
+            hand_data = node.hand_data
+            if hand_data is not None:
+
+                hand_x = hand_data.get("x")
+                hand_y = hand_data.get("y")
+                hand_z = hand_data.get("z_mm")
+
+                print(
+                    f"Hand: x={hand_x}, y={hand_y}, z={hand_z}"
+                )
 
             # ======================
             # DEPTH
