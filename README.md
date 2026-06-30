@@ -386,4 +386,4 @@ When accessing individual landmarks in the arrays `hand.landmarks` or `hand.norm
 
 ## Credits
 * [Google Mediapipe](https://github.com/google/mediapipe)
-* Katsuya Hyodo a.k.a [Pinto](https://github.com/PINTO0309), the Wizard of Model Conversion !
+* Katsuya Hyodo a.k.a [Pinto](https://github.com/PINTO0309), the Wizard of Model Conversion !# oakdlite
